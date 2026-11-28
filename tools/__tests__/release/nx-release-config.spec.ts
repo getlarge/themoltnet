@@ -444,9 +444,11 @@ describe('Nx release configuration', () => {
         'utf8',
       ),
     );
-    expect(Object.keys(config.jobs)).toEqual(['bundle']);
+    expect(Object.keys(config.jobs)).toEqual(['bundle', 'publish']);
     const job = config.jobs.bundle;
     expect(job.permissions.packages).toBe('read');
+    expect(job.permissions.contents).toBe('read');
+    expect(job.permissions['attestations']).toBe('write');
     const steps = job.steps;
     const version = steps.find(
       (step: { id?: string }) => step.id === 'version',
@@ -489,6 +491,71 @@ describe('Nx release configuration', () => {
         },
       }),
     );
+  });
+
+  it('isolates repository writes in the archive-only publish job', () => {
+    const config = parse(
+      readFileSync(
+        join(workspaceRoot, '.github/workflows/release-self-host.yml'),
+        'utf8',
+      ),
+    );
+    const publish = config.jobs.publish;
+    expect(publish.needs).toBe('bundle');
+    expect(publish.permissions).toEqual({ contents: 'write' });
+    expect(config.jobs.bundle.outputs.version).toBe(
+      '${{ steps.version.outputs.value }}',
+    );
+    const steps = publish.steps;
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toMatchObject({
+      uses: 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333',
+      with: { name: 'moltnet-self-host-${{ needs.bundle.outputs.version }}' },
+    });
+    expect(steps[0].with['run-id']).toBeUndefined();
+    expect(steps[1].run).toContain(
+      'archive="moltnet-self-host-$VERSION.tar.gz"',
+    );
+    expect(steps[1].run).toContain('expected="$(cat "$archive.sha256")"');
+    expect(steps[1].run).toContain('actual="$(sha256sum "$archive")"');
+    expect(steps[2].run).toContain('--repo "$GITHUB_REPOSITORY"');
+    expect(steps[2].run).toContain('--verify-tag');
+    expect(JSON.stringify(steps)).not.toMatch(
+      /actions\/checkout|setup-workspace|pnpm|tar -|node /,
+    );
+    const temporary = mkdtempSync(join(tmpdir(), 'publish-checksum-'));
+    const archive = 'moltnet-self-host-0.0.0-test.tar.gz';
+    try {
+      const verify = () =>
+        spawnSync('bash', ['-c', steps[1].run], {
+          cwd: temporary,
+          encoding: 'utf8',
+          env: { ...process.env, VERSION: '0.0.0-test' },
+        });
+      expect(verify().status).not.toBe(0); // both files absent
+      writeFileSync(join(temporary, archive), 'synthetic archive');
+      expect(verify().status).not.toBe(0); // checksum sidecar absent
+      const checksum = spawnSync('sha256sum', [archive], {
+        cwd: temporary,
+        encoding: 'utf8',
+      });
+      expect(checksum.status).toBe(0);
+      writeFileSync(join(temporary, archive + '.sha256'), checksum.stdout);
+      rmSync(join(temporary, archive));
+      expect(verify().status).not.toBe(0); // archive absent
+      writeFileSync(join(temporary, archive), 'synthetic archive');
+      expect(verify().status).toBe(0);
+      writeFileSync(
+        join(temporary, archive + '.sha256'),
+        checksum.stdout.replace(archive, 'other.tar.gz'),
+      );
+      expect(verify().status).not.toBe(0);
+      writeFileSync(join(temporary, archive + '.sha256'), checksum.stdout);
+      writeFileSync(join(temporary, archive), 'changed archive');
+      expect(verify().status).not.toBe(0);
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
   });
 
   it('binds regular release provenance and platform SBOM subjects to actual build output', () => {
