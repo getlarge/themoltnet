@@ -16,7 +16,15 @@ Monitor policy:
 - Use `notifyByGroup` so service/route/status groups stay visible.
 - Use `triggerAfterNPositiveResults` / `triggerFromNRuns` for noisy signals.
 - Keep `notifierIds` empty in committed JSON; inject them through
-  `NOTIFIER_IDS`.
+  `NOTIFIER_IDS`. Only monitors marked `"notify": true` receive them; the
+  apply sends every other monitor an empty list. Mark a monitor only when
+  someone should act on it.
+- Query compute is a monthly organization allowance, and monitors stop
+  evaluating once it is used up. Each run scans `rangeMinutes` of data, so the
+  daily cost scales with `rangeMinutes × 1440 / intervalMinutes`. Run a
+  monitor only as often as its signal can change: a once-a-day snapshot needs
+  a daily interval, not an hourly one, and a rate needs no 1-minute interval
+  when a 5-minute delay is acceptable.
 - Alert separately on REST route latency and MCP POST latency. Never aggregate
   long-lived MCP GET/SSE completion durations into request latency.
 - Keep latency thresholds on an `http.server.request.duration` bucket boundary
@@ -31,8 +39,9 @@ Monitor policy:
 - Treat a continuously full DBOS retention batch as backlog even while the
   sweeper is successfully deleting rows.
 
-The `previousNames` field is local metadata consumed by `apply.mjs` to update
-old monitors by name. It is stripped before sending to Axiom.
+The `previousNames` and `notify` fields are local metadata consumed by
+`apply.mjs` to update old monitors by name and to choose which monitors
+notify. They are stripped before sending to Axiom.
 
 `enabled: false` and `disabledReason` are also local metadata. They keep
 Collector-only monitors reviewable without deploying guaranteed no-data alerts

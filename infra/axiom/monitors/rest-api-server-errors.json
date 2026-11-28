@@ -5,6 +5,7 @@
   "intervalMinutes": 5,
   "name": "MoltNet REST API 5xx by route",
   "notifierIds": [],
+  "notify": true,
   "notifyByGroup": true,
   "operator": "Above",
   "previousNames": ["Error log spike"],

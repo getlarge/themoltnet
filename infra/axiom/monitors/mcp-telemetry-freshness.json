@@ -5,6 +5,7 @@
   "intervalMinutes": 5,
   "name": "MoltNet MCP server telemetry freshness",
   "notifierIds": [],
+  "notify": true,
   "notifyByGroup": false,
   "operator": "Below",
   "rangeMinutes": 10,

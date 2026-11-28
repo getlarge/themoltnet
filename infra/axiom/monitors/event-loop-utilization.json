@@ -5,6 +5,7 @@
   "mplQuery": "`moltnet-metrics`:`nodejs.eventloop.utilization`\n| align to 5m using avg\n| group by `service.name`, `service.instance.id` using max",
   "name": "MoltNet event loop saturation by instance",
   "notifierIds": [],
+  "notify": true,
   "notifyByGroup": true,
   "operator": "AboveOrEqual",
   "rangeMinutes": 5,
