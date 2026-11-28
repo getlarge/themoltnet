@@ -193,7 +193,7 @@ catalog:
   lucide-react: '^1.28.0'
   mermaid: '^11.16.1'
   multiformats: '^13.3.0'
-  n8n-workflow: '2.16.0'
+  n8n-workflow: '2.49.4'
   node-hid: '^3.2.0'
   nx: '24.0.7'
   pg: '^8.13.0'
