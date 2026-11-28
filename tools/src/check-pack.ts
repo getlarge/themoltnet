@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env node
 /**
  * Verify publishable packages produce valid tarballs.
  *
@@ -15,12 +15,12 @@
  * with their own assertions — e.g. the Node-RED package replaces the
  * `dist/index` entry check with a `node-red.nodes`-path check.
  *
- * Usage:
- *   tsx tools/src/check-pack.ts                       # scan apps/, libs/, packages/
- *   tsx tools/src/check-pack.ts --package ./libs/sdk   # check a single package
+ * Usage (Node runs this file directly via native type stripping):
+ *   node tools/src/check-pack.ts                       # scan apps/, libs/, packages/
+ *   node tools/src/check-pack.ts --package ./libs/sdk   # check a single package
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import type { Dirent } from 'node:fs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve } from 'node:path';
@@ -41,18 +41,42 @@ function normalizeRepositoryUrl(url: string): string {
   return url.replace(/^git\+/, '').replace(/\.git$/, '');
 }
 
+/** Upper bound for one `npm pack --dry-run`; it normally takes about a second. */
+const NPM_PACK_TIMEOUT_MS = 120_000;
+
 /**
  * Run `npm pack --dry-run --json` in `pkgDir` and return the tarball entry
- * paths. Throws if npm pack fails.
+ * paths. Throws if npm pack fails or exceeds {@link NPM_PACK_TIMEOUT_MS}; the
+ * error message carries npm's stderr so CI logs show why.
  */
 export function getTarballEntries(pkgDir: string): string[] {
-  const output = execSync('npm pack --dry-run --json 2>/dev/null', {
-    cwd: pkgDir,
-    encoding: 'utf-8',
-  });
+  let output: string;
+  try {
+    output = execFileSync(
+      'npm',
+      ['pack', '--dry-run', '--json', '--no-update-notifier'],
+      {
+        cwd: pkgDir,
+        encoding: 'utf-8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: NPM_PACK_TIMEOUT_MS,
+        killSignal: 'SIGKILL',
+      },
+    );
+  } catch (err) {
+    const e = err as NodeJS.ErrnoException & {
+      stderr?: string;
+      signal?: string;
+    };
+    const reason =
+      e.code === 'ETIMEDOUT' || e.signal === 'SIGKILL'
+        ? `timed out after ${NPM_PACK_TIMEOUT_MS / 1000}s`
+        : e.message;
+    const stderr = e.stderr?.trim();
+    throw new Error(stderr ? `${reason}\n${stderr}` : reason, { cause: err });
+  }
   const parsed = JSON.parse(output) as
-    | { files: PackEntry[] }[]
-    | Record<string, { files: PackEntry[] }>;
+    { files: PackEntry[] }[] | Record<string, { files: PackEntry[] }>;
   // npm <12 returns an array; npm 12+ returns a dict keyed by package name.
   const entry = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
   return (entry?.files ?? []).map((e) => e.path);

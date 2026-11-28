@@ -31,7 +31,7 @@
   ],
   "scripts": {
     "build": "vite build",
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package ."
+    "check:pack": "node ../../tools/src/check-pack.ts --package ."
   },
   "dependencies": {
     "@noble/ed25519": "catalog:",

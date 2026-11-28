@@ -13,7 +13,7 @@
     "moltnet": "bin/moltnet.js"
   },
   "scripts": {
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package .",
+    "check:pack": "node ../../tools/src/check-pack.ts --package .",
     "postinstall": "node install.js"
   },
   "files": [

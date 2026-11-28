@@ -50,7 +50,7 @@
     "README.md"
   ],
   "scripts": {
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package .",
+    "check:pack": "node ../../tools/src/check-pack.ts --package .",
     "check:verify-isolation": "tsx scripts/check-verify-isolation.ts"
   },
   "nx": {
