@@ -11,7 +11,10 @@ AXIOM_API_TOKEN=xaat-... NOTIFIER_IDS=id1,id2 \
 
 Monitor policy:
 
-- Page on 5xx, latency, event loop pressure, and memory pressure.
+- Notify on 5xx, telemetry freshness, OAuth token requests unavailable, and
+  per-instance event-loop stall and saturation. Latency, event-loop p99
+  pressure, and memory pressure stay visible in Axiom without notifying until
+  they have a clear action.
 - Keep 401/403/404 in the low-severity auth/client-noise monitor.
 - Use `notifyByGroup` so service/route/status groups stay visible.
 - Use `triggerAfterNPositiveResults` / `triggerFromNRuns` for noisy signals.

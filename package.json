@@ -57,7 +57,7 @@
     "renovate:create-app": "node tools/create-renovate-app.mjs",
     "check:quickstart": "pnpm exec nx run @moltnet/tools:check-quickstart",
     "check:vite-aliases": "tsx tools/src/check-vite-alias-exports.ts",
-    "check:axiom": "node infra/axiom/validate.mjs",
+    "check:axiom": "node infra/axiom/validate.mjs && node --test 'infra/axiom/__tests__/*.test.mjs'",
     "check:test-conventions": "node tools/src/check-test-conventions.ts",
     "check:node-toolchain": "node tools/src/check-node-toolchain.ts",
     "validate": "pnpm run lint && pnpm run secretlint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run check:pack && pnpm run check:quickstart && pnpm run check:vite-aliases && pnpm run check:axiom && pnpm run check:node-toolchain",
