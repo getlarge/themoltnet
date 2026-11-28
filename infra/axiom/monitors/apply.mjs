@@ -17,6 +17,7 @@
 // every other monitor is sent an empty list so it never notifies. Without
 // NOTIFIER_IDS, the live notifiers are left untouched.
 import { run } from '../lib/axiom-apply.mjs';
+import { monitorRequestBody } from '../lib/monitor-body.mjs';
 import { validateResources } from '../lib/validate.mjs';
 
 const notifierIds = (process.env.NOTIFIER_IDS || '')
@@ -50,16 +51,7 @@ run(
         const previousNames = Array.isArray(def.previousNames)
           ? def.previousNames
           : [];
-        const body = { ...def };
-        delete body.previousNames;
-        delete body.enabled;
-        delete body.disabledReason;
-        delete body.notify;
-
-        // Optional per-env notifier injection; leave untouched when none supplied.
-        if (notifierIds.length)
-          body.notifierIds = def.notify === true ? notifierIds : [];
-        else delete body.notifierIds;
+        const body = monitorRequestBody(def, notifierIds);
         const id = [name, ...previousNames]
           .map((candidate) => idByName.get(candidate))
           .find(Boolean);
