@@ -73,6 +73,8 @@ export function validateResources(kind, defs) {
       const enabled = def.enabled !== false;
       if (!enabled && !def.disabledReason)
         errors.push(`${context}: disabled monitor needs disabledReason.`);
+      if (def.notify !== undefined && typeof def.notify !== 'boolean')
+        errors.push(`${context}: notify must be a boolean.`);
       if (Boolean(def.aplQuery) === Boolean(def.mplQuery))
         errors.push(`${context}: monitor needs exactly one APL or MPL query.`);
       if (def.aplQuery)

@@ -5,6 +5,7 @@
   "intervalMinutes": 5,
   "name": "MoltNet REST API telemetry freshness",
   "notifierIds": [],
+  "notify": true,
   "notifyByGroup": false,
   "operator": "Below",
   "rangeMinutes": 10,

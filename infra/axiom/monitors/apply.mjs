@@ -13,7 +13,9 @@
 // The token needs monitor read+write scope. Get a Personal/API token from the
 // Axiom org settings; do NOT commit it. Notifier IDs are intentionally left
 // empty in the definitions — wire them per environment via NOTIFIER_IDS (a
-// comma-separated list) or edit the committed JSON once notifiers exist.
+// comma-separated list). Only monitors marked `"notify": true` receive them;
+// every other monitor is sent an empty list so it never notifies. Without
+// NOTIFIER_IDS, the live notifiers are left untouched.
 import { run } from '../lib/axiom-apply.mjs';
 import { validateResources } from '../lib/validate.mjs';
 
@@ -52,9 +54,11 @@ run(
         delete body.previousNames;
         delete body.enabled;
         delete body.disabledReason;
+        delete body.notify;
 
         // Optional per-env notifier injection; leave untouched when none supplied.
-        if (notifierIds.length) body.notifierIds = notifierIds;
+        if (notifierIds.length)
+          body.notifierIds = def.notify === true ? notifierIds : [];
         else delete body.notifierIds;
         const id = [name, ...previousNames]
           .map((candidate) => idByName.get(candidate))
