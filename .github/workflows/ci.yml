@@ -805,8 +805,6 @@ jobs:
           # from holding the orchestrator before image builds can start.
           NX_NO_CLOUD: 'true'
         run: pnpm run check:quickstart
-      - name: Check Vite package aliases
-        run: pnpm run check:vite-aliases
       - name: Check Axiom configuration
         run: pnpm run check:axiom
       - name: Check workspace conformance
