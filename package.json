@@ -126,6 +126,24 @@
     "vitest": "catalog:",
     "vitest-axe": "catalog:"
   },
+  "nx": {
+    "includedScripts": [],
+    "targets": {
+      "lint": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/*.{json,jsonc}",
+          "eslintConfig",
+          "sharedGlobals"
+        ],
+        "options": {
+          "command": "eslint \"*.{json,jsonc}\"",
+          "cwd": "."
+        }
+      }
+    }
+  },
   "engines": {
     "node": ">=24.14.1"
   }

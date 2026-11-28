@@ -74,7 +74,7 @@
     {
       "exclude": ["examples/custom-pi-runtime/**/*"],
       "options": {
-        "extensions": ["ts", "tsx"],
+        "extensions": ["ts", "tsx", "json", "jsonc"],
         "targetName": "lint"
       },
       "plugin": "@nx/eslint/plugin"
