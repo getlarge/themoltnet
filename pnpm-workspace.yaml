@@ -108,6 +108,7 @@ catalog:
   '@noble/ed25519': '^2.0.0'
   '@noble/hashes': '^1.7.0'
   '@n8n/node-cli': '0.58.6'
+  '@nx/conformance': '24.1.0'
   '@nx/devkit': '24.1.0'
   '@nx-go/nx-go': '^4.0.0'
   '@nx/docker': '24.1.0'

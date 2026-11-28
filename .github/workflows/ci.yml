@@ -809,10 +809,11 @@ jobs:
         run: pnpm run check:vite-aliases
       - name: Check Axiom configuration
         run: pnpm run check:axiom
-      - name: Check test conventions
-        run: pnpm run check:test-conventions
-      - name: Check Node.js toolchain pins
-        run: pnpm run check:node-toolchain
+      - name: Check workspace conformance
+        env:
+          # Workspace policy evaluation does not require Nx Cloud.
+          NX_NO_CLOUD: 'true'
+        run: pnpm run check:conformance
       - name: Check formatting
         run: pnpm exec nx format:check
 

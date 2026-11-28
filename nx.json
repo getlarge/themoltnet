@@ -4,6 +4,16 @@
     "legacy": true
   },
   "analytics": false,
+  "conformance": {
+    "rules": [
+      {
+        "rule": "./tools/src/conformance/test-conventions.ts"
+      },
+      {
+        "rule": "./tools/src/conformance/node-toolchain.ts"
+      }
+    ]
+  },
   "generators": {
     "@nx/web:application": {
       "e2eTestRunner": "playwright",
