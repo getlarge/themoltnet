@@ -20,6 +20,53 @@ export const accessibilityConfig = {
   ),
 };
 
+export const jsonConfig = {
+  files: ['**/*.json', '**/*.jsonc'],
+  languageOptions: {
+    parser: jsoncParser,
+    parserOptions: { jsonSyntax: 'JSONC' },
+  },
+  plugins: {
+    workspace: {
+      rules: {
+        'no-duplicate-json-keys': {
+          meta: {
+            type: 'problem',
+            schema: [],
+            messages: {
+              duplicate:
+                'Duplicate JSON key "{{key}}"; formatting can silently discard the overwritten value.',
+            },
+          },
+          create(context) {
+            return {
+              JSONObjectExpression(node) {
+                const seen = new Set();
+                for (const property of node.properties) {
+                  const key = String(
+                    property.key.type === 'JSONIdentifier'
+                      ? property.key.name
+                      : property.key.value,
+                  );
+                  if (seen.has(key)) {
+                    context.report({
+                      node: property.key,
+                      messageId: 'duplicate',
+                      data: { key },
+                    });
+                  }
+                  seen.add(key);
+                }
+              },
+            };
+          },
+        },
+      },
+    },
+  },
+  rules: { 'workspace/no-duplicate-json-keys': 'error' },
+};
+
 export const moduleBoundaryOptions = {
   enforceBuildableLibDependency: false,
   allow: [],
@@ -243,6 +290,7 @@ export default tseslint.config(
     },
   },
   ...tseslint.configs.recommended,
+  jsonConfig,
 
   // Plain JavaScript files are Node scripts and configs; TypeScript resolves
   // globals itself, but JS needs them declared for no-undef.

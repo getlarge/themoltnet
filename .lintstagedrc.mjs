@@ -147,7 +147,12 @@ export default {
     ...(await eslintFixCommands(files)),
     `nx format:write --files=${list(files)}`,
   ],
-  '*.{json,md,html}': (files) => [`nx format:write --files=${list(files)}`],
+  // Keep validation and formatting in one sequential task for these files.
+  '*.{json,jsonc}': (files) => [
+    `eslint --no-warn-ignored ${files.map((file) => JSON.stringify(file)).join(' ')}`,
+    `nx format:write --files=${list(files)}`,
+  ],
+  '*.{md,html}': (files) => [`nx format:write --files=${list(files)}`],
   '*.go': ['gofmt -w'],
   // Every staged file, any type: secrets are not limited to source code.
   '*': secretlintCommands,
