@@ -32,7 +32,7 @@
   ],
   "scripts": {
     "build": "tsc -b tsconfig.lib.json",
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package .",
+    "check:pack": "node ../../tools/src/check-pack.ts --package .",
     "test": "vitest run --passWithNoTests",
     "test-native": "node scripts/smoke-packed-consumer.mjs && go test ../../apps/moltnet-cli/testdata/keyring-interop && vitest run __tests__/os-keyring.native.spec.ts"
   },

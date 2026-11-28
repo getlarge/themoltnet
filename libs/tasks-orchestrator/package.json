@@ -38,7 +38,7 @@
     }
   },
   "scripts": {
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package ."
+    "check:pack": "node ../../tools/src/check-pack.ts --package ."
   },
   "dependencies": {
     "@themoltnet/sdk": "workspace:*",

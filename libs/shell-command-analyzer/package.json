@@ -46,7 +46,7 @@
     "dev": "tsc --watch",
     "generate:gtfobins": "node scripts/generate-gtfobins.mjs",
     "wasm:sync": "node scripts/sync-wasm.mjs",
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package ."
+    "check:pack": "node ../../tools/src/check-pack.ts --package ."
   },
   "dependencies": {
     "web-tree-sitter": "catalog:"

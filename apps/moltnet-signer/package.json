@@ -35,8 +35,8 @@
     "generate:openapi": "tsx scripts/generate-openapi.ts",
     "start": "node dist/main.js",
     "test": "vitest run",
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package . && pnpm run smoke:pack",
-    "smoke:pack": "tsx ../../tools/src/smoke-pack.ts --package . --bin moltnet-signer --args --help --expect \"local previewSign companion\""
+    "check:pack": "node ../../tools/src/check-pack.ts --package . && pnpm run smoke:pack",
+    "smoke:pack": "node ../../tools/src/smoke-pack.ts --package . --bin moltnet-signer --args --help --expect \"local previewSign companion\""
   },
   "nx": {
     "projectType": "application",

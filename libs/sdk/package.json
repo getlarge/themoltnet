@@ -41,8 +41,8 @@
     "!dist/.dts"
   ],
   "scripts": {
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package . && tsx ../../tools/src/check-sdk-types-isolation.ts",
-    "check:types-isolation": "tsx ../../tools/src/check-sdk-types-isolation.ts",
+    "check:pack": "node ../../tools/src/check-pack.ts --package . && node ../../tools/src/check-sdk-types-isolation.ts",
+    "check:types-isolation": "node ../../tools/src/check-sdk-types-isolation.ts",
     "test-native": "vitest run __tests__/node-secret-provider.spec.ts"
   },
   "dependencies": {

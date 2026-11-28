@@ -47,7 +47,7 @@
     "!dist/.dts"
   ],
   "scripts": {
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package . && pnpm run smoke:pack",
+    "check:pack": "node ../../tools/src/check-pack.ts --package . && pnpm run smoke:pack",
     "smoke:pack": "node scripts/smoke-packed-analyzer.mjs",
     "test": "vitest run --passWithNoTests"
   },

@@ -40,7 +40,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "check:pack": "tsx ../../tools/src/check-pack.ts --package ."
+    "check:pack": "node ../../tools/src/check-pack.ts --package ."
   },
   "nx": {
     "projectType": "library",
