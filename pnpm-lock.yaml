@@ -453,8 +453,8 @@ catalogs:
       specifier: ^2.8.26
       version: 2.25.0
     absurd-sdk:
-      specifier: ^0.4.0
-      version: 0.4.0
+      specifier: ^0.5.0
+      version: 0.5.1
     cbor:
       specifier: ^10.0.11
       version: 10.0.12
@@ -1356,7 +1356,7 @@ importers:
         version: link:../../libs/tasks-orchestrator
       absurd-sdk:
         specifier: 'catalog:'
-        version: 0.4.0(pg@8.23.1)
+        version: 0.5.1(pg@8.23.1)
       multiformats:
         specifier: 'catalog:'
         version: 13.4.2
@@ -2014,7 +2014,7 @@ importers:
         version: link:../tasks-orchestrator
       absurd-sdk:
         specifier: 'catalog:'
-        version: 0.4.0(pg@8.23.1)
+        version: 0.5.1(pg@8.23.1)
       pg:
         specifier: 'catalog:'
         version: 8.23.1
@@ -3828,7 +3828,7 @@ importers:
         version: link:../sdk
       absurd-sdk:
         specifier: 'catalog:'
-        version: 0.4.0(pg@8.23.1)
+        version: 0.5.1(pg@8.23.1)
       multiformats:
         specifier: 'catalog:'
         version: 13.4.2
@@ -9951,8 +9951,8 @@ packages:
   abstract-logging@2.0.1:
     resolution: {integrity: sha512-2BjRTZxTPvheOvGbBslFSYOUkr+SjPtOnrLP33f+VIWLzezQpZcqVg7ja3L4dBXmzzgwT+a029jRx5PCi3JuiA==}
 
-  absurd-sdk@0.4.0:
-    resolution: {integrity: sha512-vUqaC8HaLi/LMNDzRDveyaiBJF6owt3VfY90jhbD/E29ec4p9GeDRNe6ZQJ5Jc7eJcQV7+2bC0V+FkAImrW8Dw==}
+  absurd-sdk@0.5.1:
+    resolution: {integrity: sha512-vs4lZBUtYFSVVKAQtLn/D0p8NOQt7xmU/Y+u7jMrAefrCm8cK1L9AWEmSSbulsQDQKGlyO0RYFXPb9Ax0azv3A==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       pg: ^8.0.0
@@ -22471,7 +22471,7 @@ snapshots:
 
   abstract-logging@2.0.1: {}
 
-  absurd-sdk@0.4.0(pg@8.23.1):
+  absurd-sdk@0.5.1(pg@8.23.1):
     dependencies:
       pg: 8.23.1
 
