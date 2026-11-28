@@ -963,6 +963,7 @@ jobs:
           git add -- libs/sandbox-gondolin/src/snapshot.ts \
             .github/workflows/issue-triage.yml \
             .github/workflows/legreffier-security-review.yml \
+            .github/workflows/adaptive-review-smoke.yml \
             .github/workflows/adaptive-review.yml \
             .github/workflows/adaptive-review-outcomes.yml \
             packages/adaptive-review-action/runtime.lock

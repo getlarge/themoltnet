@@ -130,6 +130,7 @@
           "{workspaceRoot}/.github/workflows/legreffier-security-review.yml",
           "{workspaceRoot}/.github/workflows/adaptive-review-reusable.yml",
           "{workspaceRoot}/.github/workflows/adaptive-review.yml",
+          "{workspaceRoot}/.github/workflows/adaptive-review-smoke.yml",
           "{workspaceRoot}/.github/workflows/adaptive-review-outcomes.yml",
           "{workspaceRoot}/libs/sandbox-gondolin/src/snapshot.ts",
           "{workspaceRoot}/.tool-versions",

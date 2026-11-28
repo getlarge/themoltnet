@@ -1,11 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import {
-  chmodSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -74,76 +68,42 @@ describe('headless adaptive review source smoke', () => {
     '1\nMOLTNET_CLI_VERSION=evil',
     '9007199254740992',
     '$(touch unsafe)',
-  ])('rejects invalid PR %j before invoking npm', (pr) =>
+  ])('rejects invalid PR %j without exporting execution state', (pr) =>
     fixture((dir) => {
-      writeFileSync(join(dir, 'npm'), '#!/bin/sh\ntouch "$GITHUB_ENV"\n');
-      chmodSync(join(dir, 'npm'), 0o755);
       const output = join(dir, 'env');
       expect(() =>
-        execFileSync(
-          'bash',
-          [
-            '-c',
-            step('Validate smoke inputs and resolve released bootstrap CLI')
-              .run,
-          ],
-          {
-            env: {
-              ...process.env,
-              PATH: `${dir}:${process.env.PATH}`,
-              ADAPTIVE_PR: pr,
-              ADAPTIVE_MODE: 'shadow',
-              GITHUB_ENV: output,
-            },
-            stdio: 'pipe',
+        execFileSync('bash', ['-c', step('Validate smoke inputs').run], {
+          env: {
+            ...process.env,
+            PATH: `${dir}:${process.env.PATH}`,
+            ADAPTIVE_PR: pr,
+            ADAPTIVE_MODE: 'shadow',
+            GITHUB_ENV: output,
           },
-        ),
+          stdio: 'pipe',
+        }),
       ).toThrow();
       expect(() => readFileSync(output)).toThrow();
     }),
   );
 
-  it.each(['"1.2.3"', '"latest"', '"1.2.3\\nGH_TOKEN=evil"'])(
-    'accepts only an exact published bootstrap version: %s',
-    (version) =>
-      fixture((dir) => {
-        writeFileSync(
-          join(dir, 'npm'),
-          '#!/bin/sh\nprintf "%s" "$MOCK_NPM_VERSION"\n',
-        );
-        chmodSync(join(dir, 'npm'), 0o755);
-        const output = join(dir, 'env');
-        const run = () =>
-          execFileSync(
-            'bash',
-            [
-              '-c',
-              step('Validate smoke inputs and resolve released bootstrap CLI')
-                .run,
-            ],
-            {
-              env: {
-                ...process.env,
-                PATH: `${dir}:${process.env.PATH}`,
-                ADAPTIVE_PR: '3090',
-                ADAPTIVE_MODE: 'shadow',
-                GITHUB_ENV: output,
-                MOCK_NPM_VERSION: version,
-              },
-              stdio: 'pipe',
-            },
-          );
-        if (version === '"1.2.3"') {
-          run();
-          expect(readFileSync(output, 'utf8')).toMatch(
-            /^MOLTNET_CLI_VERSION=1\.2\.3\nADAPTIVE_EXECUTION_ID=[a-f0-9-]{36}\n$/,
-          );
-        } else {
-          expect(run).toThrow();
-          expect(() => readFileSync(output)).toThrow();
-        }
-      }),
-  );
+  it('uses a committed CLI pin and only exports a fresh execution ID', () =>
+    fixture((dir) => {
+      expect(job.env.MOLTNET_CLI_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+      const output = join(dir, 'env');
+      execFileSync('bash', ['-c', step('Validate smoke inputs').run], {
+        env: {
+          ...process.env,
+          ADAPTIVE_PR: '3103',
+          ADAPTIVE_MODE: 'shadow',
+          GITHUB_ENV: output,
+        },
+        stdio: 'pipe',
+      });
+      expect(readFileSync(output, 'utf8')).toMatch(
+        /^ADAPTIVE_EXECUTION_ID=[a-f0-9-]{36}\n$/,
+      );
+    }));
 
   it('fails the smoke when the host returns no report and omits finding text from summaries', () =>
     fixture((dir) => {

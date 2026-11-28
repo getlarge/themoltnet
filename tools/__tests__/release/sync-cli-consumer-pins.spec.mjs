@@ -96,6 +96,16 @@ test('requires all three published packages', async () => {
 
 const currentPin = "const MOLTNET_CLI_VERSION = '3.11.0';";
 
+test('hashes every real consumer fixture in the Nx release-test inputs', async () => {
+  const { nx } = JSON.parse(
+    await readFile(new URL('../../package.json', import.meta.url), 'utf8'),
+  );
+  const inputs = nx.targets['test:agent-bundle'].inputs;
+  for (const file of pinFiles) {
+    assert.ok(inputs.includes(`{workspaceRoot}/${file}`), file);
+  }
+});
+
 test('uses the published dist-tag and verifies exact platform versions', async () => {
   const visited = [];
   const updated = await publishedPin(currentPin, async (url) => {
@@ -148,6 +158,7 @@ test('fails closed on registry errors and inconsistent metadata', async () => {
 });
 
 test('syncs actual consumer files together only after npm publication', async (t) => {
+  assert.ok(pinFiles.includes('.github/workflows/adaptive-review-smoke.yml'));
   const root = await mkdtemp(join(tmpdir(), 'cli-consumer-pins-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const originals = await Promise.all(
