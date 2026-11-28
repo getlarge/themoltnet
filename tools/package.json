@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@earendil-works/chord": "catalog:",
+    "@nx/conformance": "catalog:",
     "@nx/devkit": "catalog:",
     "@types/node": "catalog:",
     "@types/ws": "catalog:",
