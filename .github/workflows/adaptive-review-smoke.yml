@@ -43,6 +43,8 @@ jobs:
     env:
       NX_LOAD_DOT_ENV_FILES: 'false'
       NX_DAEMON: 'false'
+      # Advanced by tools/release/sync-cli-consumer-pins.mjs after publication.
+      MOLTNET_CLI_VERSION: '3.25.0'
       ADAPTIVE_EXECUTION_MODE: ephemeral
       ADAPTIVE_REPOSITORY: ${{ github.repository }}
       ADAPTIVE_PR: ${{ inputs.pr }}
@@ -77,10 +79,9 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           go-cache: 'true'
-      - name: Validate smoke inputs and resolve released bootstrap CLI
+      - name: Validate smoke inputs
         run: |
           node --input-type=module <<'JS'
-          import { execFileSync } from 'node:child_process';
           import { appendFileSync } from 'node:fs';
           import { randomUUID } from 'node:crypto';
           const pr = process.env.ADAPTIVE_PR;
@@ -90,12 +91,7 @@ jobs:
           if (!['active', 'shadow'].includes(process.env.ADAPTIVE_MODE)) {
             throw new Error('mode must be active or shadow');
           }
-          // Workspace package versions may not have been published yet.
-          const version = JSON.parse(execFileSync('npm', ['view', '@themoltnet/cli', 'dist-tags.latest', '--json'], { encoding: 'utf8' }));
-          if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
-            throw new Error('npm must return an exact stable CLI version');
-          }
-          appendFileSync(process.env.GITHUB_ENV, `MOLTNET_CLI_VERSION=${version}\nADAPTIVE_EXECUTION_ID=${randomUUID()}\n`);
+          appendFileSync(process.env.GITHUB_ENV, `ADAPTIVE_EXECUTION_ID=${randomUUID()}\n`);
           JS
       - name: Build source review host
         run: pnpm exec nx run @themoltnet/adaptive-review-action:build

@@ -8,6 +8,7 @@ export const pinFiles = [
   'libs/sandbox-gondolin/src/snapshot.ts',
   '.github/workflows/issue-triage.yml',
   '.github/workflows/legreffier-security-review.yml',
+  '.github/workflows/adaptive-review-smoke.yml',
 ];
 const packages = ['cli', 'cli-linux-x64', 'cli-linux-arm64'];
 

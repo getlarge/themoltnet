@@ -335,6 +335,11 @@ describe('action publication transaction', () => {
         (s) => s.name === 'Refresh runtime locks and stage consumer pins',
       )?.run,
     ).toContain('action-runtime-lock.ts');
+    expect(
+      sync.find(
+        (s) => s.name === 'Refresh runtime locks and stage consumer pins',
+      )?.run,
+    ).toContain('.github/workflows/adaptive-review-smoke.yml');
   });
 });
 
