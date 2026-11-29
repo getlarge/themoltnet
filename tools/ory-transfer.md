@@ -12,7 +12,7 @@ fixed status fields; they never print identity mappings or input values.
 
 A reviewed operator wrapper supplies JSON on stdin with `sourceUrl`,
 `sourceToken`, `kratosAdminUrl`, `kratosPublicUrl`, `ketoReadUrl`, `ketoWriteUrl`,
-`databaseUrl`, `databaseSystemId`, and `databaseName`. Never put credentials in
+`databaseUrl`, `databaseSystemId`, `databaseName`, and `schemaMappings`. Never put credentials in
 arguments or print the input. Source must be HTTPS Ory Network; target URLs and
 PostgreSQL must use verified loopback tunnels to the intended host. Verify the
 PostgreSQL system identifier independently before supplying it.
@@ -20,9 +20,31 @@ PostgreSQL system identifier independently before supplying it.
 Before apply, quarantine target writers/ingress, stop source writes for the
 final copy, retain encrypted backups, and verify matching source/target OPL.
 Apply also refuses other clients connected to the target application database.
-Identity schema definitions must match. Source requests are GET-only; output
+Identity schemas must pass the explicit mapping checks below. Source requests are GET-only; output
 contains counts and fixed phases only. Permissions are compared as complete
 sets. Source drift or changed application bindings aborts the transfer.
+
+`schemaMappings` is an array of `{ "sourceId": "...", "targetId": "..." }`
+entries covering exactly the observed source schema IDs. Missing, duplicate or
+unknown source entries fail before import. Multiple source IDs may map to the
+same target. Modern mappings require full source/target definition equality,
+including JSON Schema `$id`, against the pinned agent-v2 or human definition.
+Registry schema IDs themselves need not match. Plans report only numeric
+`mappedSchemas` and `legacyAgentIdentities` alongside the existing counts;
+they do not establish matching OPL or authentication acceptance.
+
+Only the known legacy voucher schema may use a migration entry:
+`{ "sourceId": "...", "targetId": "...", "migration": "legacy-agent-v1-to-v2" }`.
+There is no additional CLI flag. This requires the exact historical source
+definition from `b6e477fb3^:infra/ory/identity-schema.json` and exact RC2
+agent-v2 target definition: SHA-256 `50a3115c4550735aee5852a9afdbb332faf5fe188ff3c151a3df742d9a74a466`
+and `aa589e0ff7dd0b18e34736f46a1d76c589ac68c2e237a31ab21929823e89d358`,
+respectively, over compact UTF-8 JSON with recursively sorted object keys and
+unchanged array order. It removes only obsolete `traits.voucher_code`, preserves
+`public_key` byte-for-byte and existing credential handling, and assigns the
+mapped target schema ID. Unexpected trait keys fail; no arbitrary schema
+differences are ignored. Source snapshots remain untouched for drift checks;
+target readback must match the explicitly transformed body.
 
 For an isolated rehearsal only, `--rehearsal` permits source permission changes
 between snapshot and readback, reporting the actual `sourceUnchanged` result.

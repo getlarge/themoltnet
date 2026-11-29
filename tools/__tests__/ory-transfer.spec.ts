@@ -8,9 +8,12 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   configuration,
   importIdentity,
+  importMappedIdentity,
   mappingDescriptor,
   planBindings,
+  planSchemaMappings,
   type Principal,
+  verifySchemaMapping,
   verifySourceStability,
   writeMappingReceipt,
 } from '../src/ory-transfer.js';
@@ -31,6 +34,166 @@ const identity = (overrides: Partial<Identity> = {}): Identity => ({
   state: 'active',
   traits: { email: 'fixture@example.invalid' },
   ...overrides,
+});
+
+interface SchemaFixture {
+  $id: string;
+  properties: {
+    traits: { properties: Record<string, unknown>; required: string[] };
+  };
+}
+const agentSchema = JSON.parse(
+  fs.readFileSync(
+    new URL('../../infra/ory/identity-schema.json', import.meta.url),
+    'utf8',
+  ),
+) as SchemaFixture;
+const humanSchema = JSON.parse(
+  fs.readFileSync(
+    new URL('../../infra/ory/human-identity-schema.json', import.meta.url),
+    'utf8',
+  ),
+) as SchemaFixture;
+const legacySchema = structuredClone(agentSchema);
+legacySchema.$id = 'https://schemas.themolt.net/agent.json';
+legacySchema.properties.traits.properties.voucher_code = {
+  description:
+    'Single-use voucher code from an existing registered agent (web-of-trust gate)',
+  maxLength: 64,
+  minLength: 1,
+  title: 'Voucher Code',
+  type: 'string',
+};
+legacySchema.properties.traits.required.push('voucher_code');
+
+describe('explicit schema mapping', () => {
+  const modern = { sourceId: 'source-agent', targetId: 'moltnet_agent' };
+  const legacy = {
+    sourceId: 'source-legacy',
+    targetId: 'moltnet_agent',
+    migration: 'legacy-agent-v1-to-v2' as const,
+  };
+
+  it('allows complete modern and legacy mappings to the same target', () => {
+    const mappings = planSchemaMappings(
+      [modern.sourceId, legacy.sourceId, modern.sourceId],
+      [modern, legacy],
+    );
+    expect([...mappings.values()]).toEqual([modern, legacy]);
+    verifySchemaMapping(modern, agentSchema, structuredClone(agentSchema));
+    verifySchemaMapping(
+      { sourceId: 'source-human', targetId: 'moltnet_human' },
+      humanSchema,
+      structuredClone(humanSchema),
+    );
+    verifySchemaMapping(legacy, legacySchema, agentSchema);
+  });
+
+  it.each([
+    undefined,
+    [],
+    [modern, modern],
+    [{ ...modern, sourceId: 'unknown-source' }],
+    [{ ...modern, targetId: '' }],
+    [{ ...modern, migration: 'ignore-schema' }],
+    [{ ...modern, ignoreDifferences: true }],
+  ])('rejects missing, duplicate or unknown mapping input %#', (input) => {
+    expect(() => planSchemaMappings([modern.sourceId], input)).toThrow();
+  });
+
+  it('requires exact definitions and deliberate hash-pinned legacy opt-in', () => {
+    expect(() =>
+      verifySchemaMapping(modern, legacySchema, agentSchema),
+    ).toThrow();
+    expect(() =>
+      verifySchemaMapping(legacy, agentSchema, agentSchema),
+    ).toThrow();
+    expect(() =>
+      verifySchemaMapping(legacy, legacySchema, humanSchema),
+    ).toThrow();
+    const changed = structuredClone(legacySchema);
+    changed.$id += '?changed';
+    expect(() => verifySchemaMapping(legacy, changed, agentSchema)).toThrow();
+    const changedTarget = structuredClone(agentSchema);
+    changedTarget.properties.traits.required = [];
+    expect(() =>
+      verifySchemaMapping(legacy, legacySchema, changedTarget),
+    ).toThrow();
+    expect(() =>
+      verifySchemaMapping(modern, changedTarget, changedTarget),
+    ).toThrow();
+    const changedHuman = structuredClone(humanSchema);
+    changedHuman.$id += '?changed';
+    expect(() =>
+      verifySchemaMapping(modern, changedHuman, humanSchema),
+    ).toThrow();
+  });
+
+  it('changes only modern schema IDs, preserving all existing credential semantics', () => {
+    const original = identity({ schema_id: modern.sourceId });
+    const before = structuredClone(original);
+    expect(importMappedIdentity(original, modern, false)).toEqual({
+      ...importIdentity(original, false),
+      schema_id: modern.targetId,
+    });
+    expect(original).toEqual(before);
+  });
+
+  it('removes only the legacy voucher, retaining key bytes and inactive reenrolment', () => {
+    const original = identity({
+      schema_id: legacy.sourceId,
+      traits: {
+        public_key: 'ed25519:fixture-key',
+        voucher_code: 'retired-proof',
+      },
+      metadata_public: { purpose: 'fixture' },
+      credentials: {
+        password: {
+          type: 'password',
+          config: { hashed_password: 'fixture-hash' },
+        },
+        oidc: {
+          type: 'oidc',
+          config: {
+            providers: [{ provider: 'github', subject: 'fixture-subject' }],
+          },
+        },
+        totp: { type: 'totp', config: { fixture: 'reenrol' } },
+      },
+    });
+    const before = structuredClone(original);
+    expect(() => importMappedIdentity(original, legacy, false)).toThrow();
+    const body = importMappedIdentity(original, legacy, true);
+    expect(body).toEqual({
+      ...importIdentity(original, true),
+      schema_id: legacy.targetId,
+      traits: { public_key: 'ed25519:fixture-key' },
+    });
+    expect(body.state).toBe('inactive');
+    const readback = JSON.parse(
+      JSON.stringify({ ...body, id: sourceId }),
+    ) as Identity;
+    expect(importIdentity(readback, false)).toEqual(body);
+    expect(original).toEqual(before);
+  });
+
+  it.each([
+    {
+      public_key: 'fixture-key',
+      voucher_code: 'retired-proof',
+      unexpected: 'drop-me',
+    },
+    { public_key: 'fixture-key' },
+    { voucher_code: 'retired-proof' },
+  ])('rejects unexpected or missing legacy traits %#', (traits) => {
+    expect(() =>
+      importMappedIdentity(
+        identity({ schema_id: legacy.sourceId, traits }),
+        legacy,
+        false,
+      ),
+    ).toThrow();
+  });
 });
 
 describe('source GET-only transport', () => {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { fstatSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -25,6 +26,108 @@ const credentialTypes: GetIdentityIncludeCredentialEnum[] = [
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 function requireThat(condition: unknown): asserts condition {
   if (!condition) throw new Error('Transfer precondition failed');
+}
+
+interface SchemaMapping {
+  sourceId: string;
+  targetId: string;
+  migration?: 'legacy-agent-v1-to-v2';
+}
+
+const agentSchemaHash =
+  'aa589e0ff7dd0b18e34736f46a1d76c589ac68c2e237a31ab21929823e89d358';
+const humanSchemaHash =
+  '9b788e97f7cd20f0ea2c639dbe8c94a06558bc5560ede4150e1985193074eb42';
+// b6e477fb3^:infra/ory/identity-schema.json, before voucher removal.
+const legacyAgentSchemaHash =
+  '50a3115c4550735aee5852a9afdbb332faf5fe188ff3c151a3df742d9a74a466';
+
+function sortedJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedJson);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([key, child]) => [key, sortedJson(child)]),
+    );
+  }
+  return value;
+}
+
+function schemaHash(value: unknown) {
+  requireThat(value !== null && typeof value === 'object');
+  return createHash('sha256')
+    .update(JSON.stringify(sortedJson(value)))
+    .digest('hex');
+}
+
+export function planSchemaMappings(sourceIds: string[], input: unknown) {
+  requireThat(Array.isArray(input));
+  const expected = new Set(sourceIds);
+  const mappings = new Map<string, SchemaMapping>();
+  for (const value of input as unknown[]) {
+    requireThat(value !== null && typeof value === 'object');
+    const entry = value as Record<string, unknown>;
+    requireThat(
+      Object.keys(entry).every((key) =>
+        ['sourceId', 'targetId', 'migration'].includes(key),
+      ) &&
+        typeof entry.sourceId === 'string' &&
+        expected.has(entry.sourceId) &&
+        !mappings.has(entry.sourceId) &&
+        typeof entry.targetId === 'string' &&
+        entry.targetId.length > 0 &&
+        (entry.migration === undefined ||
+          entry.migration === 'legacy-agent-v1-to-v2'),
+    );
+    mappings.set(entry.sourceId, entry as unknown as SchemaMapping);
+  }
+  requireThat(mappings.size === expected.size);
+  return mappings;
+}
+
+export function verifySchemaMapping(
+  mapping: SchemaMapping,
+  source: unknown,
+  target: unknown,
+) {
+  const targetHash = schemaHash(target);
+  requireThat([agentSchemaHash, humanSchemaHash].includes(targetHash));
+  if (mapping.migration === 'legacy-agent-v1-to-v2') {
+    requireThat(
+      schemaHash(source) === legacyAgentSchemaHash &&
+        targetHash === agentSchemaHash,
+    );
+  } else {
+    requireThat(isDeepStrictEqual(source, target));
+  }
+}
+
+export function importMappedIdentity(
+  identity: Identity,
+  mapping: SchemaMapping,
+  reenroll: boolean,
+) {
+  requireThat(identity.schema_id === mapping.sourceId);
+  const body = importIdentity(identity, reenroll);
+  body.schema_id = mapping.targetId;
+  if (mapping.migration === 'legacy-agent-v1-to-v2') {
+    const traits = identity.traits as Record<string, unknown>;
+    requireThat(
+      traits !== null &&
+        typeof traits === 'object' &&
+        Object.keys(traits).every((key) =>
+          ['public_key', 'voucher_code'].includes(key),
+        ) &&
+        typeof traits.public_key === 'string' &&
+        traits.public_key.length > 0 &&
+        typeof traits.voucher_code === 'string' &&
+        traits.voucher_code.length > 0 &&
+        traits.voucher_code.length <= 64,
+    );
+    body.traits = { public_key: traits.public_key };
+  }
+  return body;
 }
 
 export function mappingDescriptor(args: string[]) {
@@ -287,6 +390,7 @@ async function main() {
       databaseUrl: string;
       databaseSystemId: string;
       databaseName: string;
+      schemaMappings: unknown;
     };
     requireThat(
       typeof config.sourceToken === 'string' && config.sourceToken.length > 0,
@@ -349,19 +453,29 @@ async function main() {
         targetTuples.size === 0,
     );
     phase = 'identity-schemas';
-    for (const id of new Set(original.map((identity) => identity.schema_id))) {
+    const schemaMappings = planSchemaMappings(
+      original.map((identity) => identity.schema_id),
+      config.schemaMappings,
+    );
+    for (const mapping of schemaMappings.values()) {
       const [from, to] = await Promise.all([
-        source.getIdentitySchema({ id }),
-        targetSchemas.getIdentitySchema({ id }),
+        source.getIdentitySchema({ id: mapping.sourceId }),
+        targetSchemas.getIdentitySchema({ id: mapping.targetId }),
       ]);
-      requireThat(isDeepStrictEqual(from, to));
+      verifySchemaMapping(mapping, from, to);
     }
     phase = 'application-bindings';
     const plan = planBindings(original, principals.rows);
     phase = 'credential-compatibility';
-    const bodies = original.map((identity) =>
-      importIdentity(identity, args.includes('--reenroll-mfa')),
-    );
+    const bodies = original.map((identity) => {
+      const mapping = schemaMappings.get(identity.schema_id);
+      requireThat(mapping);
+      return importMappedIdentity(
+        identity,
+        mapping,
+        args.includes('--reenroll-mfa'),
+      );
+    });
     phase = 'permission-identifiers';
     const durableIds = new Set(
       principals.rows.map((principal) => principal.id),
@@ -388,6 +502,12 @@ async function main() {
     }
     const summary = {
       identities: original.length,
+      mappedSchemas: schemaMappings.size,
+      legacyAgentIdentities: original.filter(
+        (identity) =>
+          schemaMappings.get(identity.schema_id)?.migration ===
+          'legacy-agent-v1-to-v2',
+      ).length,
       tuples: tuples.size,
       bindings: plan.bindings.length,
       unchangedUnbound: plan.unbound,
