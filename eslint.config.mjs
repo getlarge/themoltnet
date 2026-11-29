@@ -301,6 +301,13 @@ export default tseslint.config(
     },
   },
 
+  // The published CLI bootstrap and install hook run as CommonJS on Node >=18.
+  // JSON-aware project inference must not impose ESM on these entry points.
+  {
+    files: ['packages/cli/bin/moltnet.js', 'packages/cli/install.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+
   // Workspace boundary rules — driven by Nx project tags declared in each
   // package.json `nx.tags` block. Tag dimensions:
   //   type:     app | feature | runtime | data-access | client | ui | util | tool
