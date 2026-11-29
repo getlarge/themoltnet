@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
@@ -64,5 +66,39 @@ describe('staged JSON validation', () => {
     );
     expect(commands[1]).toMatch(/^nx format:write /);
     expect(staged['*.{json,md,html}']).toBeUndefined();
+  });
+});
+
+describe('JSON-aware CLI lint adoption', () => {
+  const root = resolve(import.meta.dirname, '../..');
+  const projectLinter = new ESLint({
+    cwd: root,
+    overrideConfigFile: resolve(root, 'eslint.config.mjs'),
+  });
+
+  it('accepts the actual published CommonJS bootstrap and install hook', async () => {
+    const results = await projectLinter.lintFiles([
+      'packages/cli/bin/moltnet.js',
+      'packages/cli/install.js',
+    ]);
+    expect(results).toHaveLength(2);
+    for (const result of results) {
+      expect(result.messages).toEqual([]);
+    }
+  });
+
+  it('retains the require-import restriction outside the CLI entry points', async () => {
+    const [result] = await projectLinter.lintText(
+      'const fs = require("node:fs"); console.log(fs);',
+      { filePath: resolve(root, 'tools/__tests__/require-probe.mjs') },
+    );
+    expect(result.messages).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ruleId: '@typescript-eslint/no-require-imports',
+          severity: 2,
+        }),
+      ]),
+    );
   });
 });
