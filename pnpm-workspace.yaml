@@ -23,6 +23,8 @@ minimumReleaseAgeExclude:
   - undici@7.30.1
   # Renovate security update: minimatch@11.0.4
   - minimatch@11.0.4
+  # Renovate security update: tar@8.0.0
+  - tar@8.0.0
 allowBuilds:
   '@github/keytar': true
   '@google/genai': false
@@ -206,7 +208,7 @@ catalog:
   react-dom: '^19.3.0'
   smol-toml: '^1.7.1'
   strip-json-comments: '^5.0.3'
-  tar: '^7.5.21'
+  tar: '^8.0.0'
   testcontainers: '^11.0.0'
   thread-stream: '^3.1.0'
   tree-sitter-bash: '^0.25.1'
