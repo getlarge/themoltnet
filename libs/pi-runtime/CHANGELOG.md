@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.30.0](https://github.com/getlarge/themoltnet/compare/pi-runtime-v0.29.5...pi-runtime-v0.30.0) (2026-12-02)
+
+
+### Features
+
+* **runtime-policy:** add per-rule environment assignment controls ([#3090](https://github.com/getlarge/themoltnet/issues/3090)) ([aa56e54](https://github.com/getlarge/themoltnet/commit/aa56e54381e3b1a17e2622ddc1f07847bd09ecd8))
+
+
+### Bug Fixes
+
+* **pi-runtime:** keep progressing Durable replay alive ([#3095](https://github.com/getlarge/themoltnet/issues/3095)) ([590349a](https://github.com/getlarge/themoltnet/commit/590349a654be88ec47b3f912875192e1fbac238a))
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/agent-runtime bumped to 1.24.0
+    * @themoltnet/os-keyring bumped to 0.5.1
+    * @themoltnet/sandbox-gondolin bumped to 0.10.1
+    * @themoltnet/sdk bumped to 0.154.6
+    * @themoltnet/shell-command-analyzer bumped to 0.5.0
+
 ## [0.29.5](https://github.com/getlarge/themoltnet/compare/pi-runtime-v0.29.4...pi-runtime-v0.29.5) (2026-11-27)
 
 

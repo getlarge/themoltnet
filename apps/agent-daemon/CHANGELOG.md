@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.76.1](https://github.com/getlarge/themoltnet/compare/agent-daemon-v0.76.0...agent-daemon-v0.76.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/agent-runtime bumped to 1.24.0
+    * @themoltnet/os-keyring bumped to 0.5.1
+    * @themoltnet/pi-runtime bumped to 0.30.0
+    * @themoltnet/sdk bumped to 0.154.6
+
 ## [0.76.0](https://github.com/getlarge/themoltnet/compare/agent-daemon-v0.75.0...agent-daemon-v0.76.0) (2026-11-27)
 
 

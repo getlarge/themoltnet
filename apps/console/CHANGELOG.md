@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.24.1](https://github.com/getlarge/themoltnet/compare/console-v0.24.0...console-v0.24.1) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/design-system bumped to 1.6.0
+
 ## [0.24.0](https://github.com/getlarge/themoltnet/compare/console-v0.23.0...console-v0.24.0) (2026-11-27)
 
 
