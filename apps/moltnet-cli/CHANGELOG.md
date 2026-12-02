@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.26.0](https://github.com/getlarge/themoltnet/compare/cli-v3.25.0...cli-v3.26.0) (2026-12-02)
+
+
+### Miscellaneous Chores
+
+* **cli:** Synchronize cli versions
+
 ## [3.25.0](https://github.com/getlarge/themoltnet/compare/cli-v3.24.0...cli-v3.25.0) (2026-11-19)
 
 

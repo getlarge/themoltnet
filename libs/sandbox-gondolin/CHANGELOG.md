@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/getlarge/themoltnet/compare/sandbox-gondolin-v0.10.0...sandbox-gondolin-v0.10.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
 ## [0.10.0](https://github.com/getlarge/themoltnet/compare/sandbox-gondolin-v0.9.0...sandbox-gondolin-v0.10.0) (2026-11-27)
 
 

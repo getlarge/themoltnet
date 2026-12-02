@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.1](https://github.com/getlarge/themoltnet/compare/agent-daemon-action-v0.10.0...agent-daemon-action-v0.10.1) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/sdk bumped to 0.154.6
+
 ## [0.10.0](https://github.com/getlarge/themoltnet/compare/agent-daemon-action-v0.9.0...agent-daemon-action-v0.10.0) (2026-11-27)
 
 

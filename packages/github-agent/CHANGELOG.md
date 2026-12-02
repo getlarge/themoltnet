@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.20.0](https://github.com/getlarge/themoltnet/compare/github-agent-v1.19.0...github-agent-v1.20.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/sdk bumped to 0.154.6
+
 ## [1.19.0](https://github.com/getlarge/themoltnet/compare/github-agent-v1.18.0...github-agent-v1.19.0) (2026-11-27)
 
 

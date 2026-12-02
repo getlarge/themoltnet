@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.14](https://github.com/getlarge/themoltnet/compare/node-red-theme-v0.3.13...node-red-theme-v0.3.14) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @themoltnet/design-system bumped to 1.6.0
+
 ## [0.3.13](https://github.com/getlarge/themoltnet/compare/node-red-theme-v0.3.12...node-red-theme-v0.3.13) (2026-10-12)
 
 

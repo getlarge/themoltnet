@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.3](https://github.com/getlarge/themoltnet/compare/adaptive-review-action-v0.5.2...adaptive-review-action-v0.5.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/agent-daemon bumped to 0.76.1
+    * @themoltnet/pi-runtime bumped to 0.30.0
+  * devDependencies
+    * @themoltnet/agent-daemon-action bumped to 0.10.1
+
 ## [0.5.2](https://github.com/getlarge/themoltnet/compare/adaptive-review-action-v0.5.1...adaptive-review-action-v0.5.2) (2026-11-27)
 
 

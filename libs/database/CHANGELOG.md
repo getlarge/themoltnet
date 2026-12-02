@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/getlarge/themoltnet/compare/database-v0.19.1...database-v0.20.0) (2026-12-02)
+
+
+### Features
+
+* **runtime-policy:** add per-rule environment assignment controls ([#3090](https://github.com/getlarge/themoltnet/issues/3090)) ([aa56e54](https://github.com/getlarge/themoltnet/commit/aa56e54381e3b1a17e2622ddc1f07847bd09ecd8))
+
 ## [0.19.1](https://github.com/getlarge/themoltnet/compare/database-v0.19.0...database-v0.19.1) (2026-11-19)
 
 
