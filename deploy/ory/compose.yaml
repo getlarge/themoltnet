@@ -88,13 +88,15 @@ services:
       SELFSERVICE_METHODS_PASSWORD_CONFIG_HAVEIBEENPWNED_ENABLED: 'true'
       SELFSERVICE_FLOWS_VERIFICATION_ENABLED: 'true'
       SELFSERVICE_FLOWS_VERIFICATION_USE: code
-      COURIER_SMTP_CONNECTION_URI: ${SMTP_CONNECTION_URI:?set SMTP_CONNECTION_URI}
-      COURIER_SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS}
+      # HTTP courier overlays remove these SMTP fields and configure their own
+      # request. SMTP mode still requires a valid URI in Kratos configuration.
+      COURIER_SMTP_CONNECTION_URI: ${SMTP_CONNECTION_URI:-}
+      COURIER_SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS:-}
       CONSOLE_DOMAIN: ${CONSOLE_DOMAIN}
       IDENTITY_DOMAIN: ${IDENTITY_DOMAIN}
       ORY_ACTION_API_KEY: ${ORY_ACTION_API_KEY}
-      SMTP_CONNECTION_URI: ${SMTP_CONNECTION_URI:?set SMTP_CONNECTION_URI}
-      SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS}
+      SMTP_CONNECTION_URI: ${SMTP_CONNECTION_URI:-}
+      SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS:-}
     volumes:
       - ../../infra/ory/kratos/kratos.yaml:/etc/config/kratos/kratos.yaml:ro
       - ../../infra/ory/identity-schema.json:/etc/config/kratos/identity-schema.json:ro

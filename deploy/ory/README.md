@@ -76,6 +76,19 @@ The browser test procedure and
 its validation limits are documented in `apps/console-e2e/README.md` in the
 source checkout. Do not change live project settings as part of packaging.
 
+SMTP remains the default delivery strategy. Set `SMTP_CONNECTION_URI` and
+`SMTP_FROM_ADDRESS` for SMTP delivery. Consumers using Kratos' HTTP courier can
+omit them and remove `COURIER_SMTP_CONNECTION_URI`, `COURIER_SMTP_FROM_ADDRESS`,
+`SMTP_CONNECTION_URI` and `SMTP_FROM_ADDRESS` with Compose `!reset null` in their
+overlay. Configure `COURIER_DELIVERY_STRATEGY=http` and the
+`COURIER_HTTP_REQUEST_CONFIG_*` URL, method, body and authentication fields.
+The body is a Jsonnet URI mapping Kratos' `recipient`, `subject`, `body` and
+optional `html_body` to the provider payload. Keep API credentials outside the
+archive and use separate restricted keys for each environment. The module
+already runs `--watch-courier`; no additional courier container is needed.
+SMTP without a valid URI and HTTP without a valid request configuration must
+fail startup rather than silently selecting another delivery provider.
+
 The other configuration variables match `../self-host/.env.example`.
 `IDENTITY_DOMAIN` and `OAUTH_DOMAIN` remain independent for standalone ingress;
 a consumer with one auth host sets both to that hostname and routes Kratos API
