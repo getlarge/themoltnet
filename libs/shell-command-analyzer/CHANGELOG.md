@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/getlarge/themoltnet/compare/shell-command-analyzer-v0.4.2...shell-command-analyzer-v0.5.0) (2026-12-11)
+
+
+### Features
+
+* **runtime-policy:** add per-rule environment assignment controls ([#3090](https://github.com/getlarge/themoltnet/issues/3090)) ([aa56e54](https://github.com/getlarge/themoltnet/commit/aa56e54381e3b1a17e2622ddc1f07847bd09ecd8))
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
 ## [0.4.2](https://github.com/getlarge/themoltnet/compare/shell-command-analyzer-v0.4.1...shell-command-analyzer-v0.4.2) (2026-11-27)
 
 

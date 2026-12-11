@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.90.0](https://github.com/getlarge/themoltnet/compare/moltnet-api-client-v1.89.0...moltnet-api-client-v1.90.0) (2026-12-11)
+
+
+### Features
+
+* **runtime-policy:** add per-rule environment assignment controls ([#3090](https://github.com/getlarge/themoltnet/issues/3090)) ([aa56e54](https://github.com/getlarge/themoltnet/commit/aa56e54381e3b1a17e2622ddc1f07847bd09ecd8))
+
+
+### Codegen
+
+* **deps:** update module golang.org/x/net to v0.64.0 [security] ([#3123](https://github.com/getlarge/themoltnet/issues/3123)) ([cc5e415](https://github.com/getlarge/themoltnet/commit/cc5e415cf4d11d6800e0ee46467111d9dc04b025))
+
 ## [1.89.0](https://github.com/getlarge/themoltnet/compare/moltnet-api-client-v1.88.0...moltnet-api-client-v1.89.0) (2026-11-19)
 
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.43.8](https://github.com/getlarge/themoltnet/compare/pi-extension-v0.43.7...pi-extension-v0.43.8) (2026-12-11)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/os-keyring bumped to 0.5.1
+    * @themoltnet/pi-runtime bumped to 0.30.0
+    * @themoltnet/sdk bumped to 0.154.6
+
 ## [0.43.7](https://github.com/getlarge/themoltnet/compare/pi-extension-v0.43.6...pi-extension-v0.43.7) (2026-11-27)
 
 

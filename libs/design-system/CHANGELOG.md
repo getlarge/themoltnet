@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/getlarge/themoltnet/compare/design-system-v1.5.0...design-system-v1.6.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
 ## [1.5.0](https://github.com/getlarge/themoltnet/compare/design-system-v1.4.0...design-system-v1.5.0) (2026-10-12)
 
 

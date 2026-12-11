@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.4](https://github.com/getlarge/themoltnet/compare/signer-v0.3.3...signer-v0.3.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/design-system bumped to 1.6.0
+    * @themoltnet/yubikey-preview-sign bumped to 0.4.5
+
 ## [0.3.3](https://github.com/getlarge/themoltnet/compare/signer-v0.3.2...signer-v0.3.3) (2026-11-27)
 
 
