@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/getlarge/themoltnet/compare/ctap-v0.2.3...ctap-v0.2.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
 ## [0.2.3](https://github.com/getlarge/themoltnet/compare/ctap-v0.2.2...ctap-v0.2.3) (2026-11-27)
 
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.73.0](https://github.com/getlarge/themoltnet/compare/rest-api-v0.72.0...rest-api-v0.73.0) (2026-12-11)
+
+
+### Features
+
+* log who a rejected token or agent key came from ([#3093](https://github.com/getlarge/themoltnet/issues/3093)) ([2b5451b](https://github.com/getlarge/themoltnet/commit/2b5451be1ec0aab275c18b4016fa8d89dd0f6f80))
+* **runtime-policy:** add per-rule environment assignment controls ([#3090](https://github.com/getlarge/themoltnet/issues/3090)) ([aa56e54](https://github.com/getlarge/themoltnet/commit/aa56e54381e3b1a17e2622ddc1f07847bd09ecd8))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @moltnet/database bumped to 0.20.0
+    * @themoltnet/design-system bumped to 1.6.0
+
 ## [0.72.0](https://github.com/getlarge/themoltnet/compare/rest-api-v0.71.0...rest-api-v0.72.0) (2026-11-27)
 
 

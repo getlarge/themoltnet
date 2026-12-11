@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.1](https://github.com/getlarge/themoltnet/compare/tasks-orchestrator-v0.8.0...tasks-orchestrator-v0.8.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **tools:** bound npm pack in check:pack and run it without tsx ([b502748](https://github.com/getlarge/themoltnet/commit/b5027488a7ea04f773899a61f48eba666a2d87c0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/sdk bumped to 0.154.6
+
 ## [0.8.0](https://github.com/getlarge/themoltnet/compare/tasks-orchestrator-v0.7.1...tasks-orchestrator-v0.8.0) (2026-11-27)
 
 

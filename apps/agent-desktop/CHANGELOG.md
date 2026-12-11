@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.12.6](https://github.com/getlarge/themoltnet/compare/agent-desktop-v0.12.5...agent-desktop-v0.12.6) (2026-12-11)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @themoltnet/design-system bumped to 1.6.0
+
 ## [0.12.5](https://github.com/getlarge/themoltnet/compare/agent-desktop-v0.12.4...agent-desktop-v0.12.5) (2026-11-10)
 
 
