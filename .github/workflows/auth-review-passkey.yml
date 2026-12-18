@@ -1,0 +1,37 @@
+name: Auth review passkey browser regression
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'research/distributed-auth/approval-gate/ui.html'
+      - 'research/distributed-auth/approval-gate/ui.test.mjs'
+      - 'research/distributed-auth/approval-gate/e2e/**'
+      - '.github/workflows/auth-review-passkey.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install isolated pinned browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/auth-review-browser" --ignore-scripts --no-audit --no-fund @playwright/test@1.65.1
+          node "$RUNNER_TEMP/auth-review-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Browser-script unit regressions
+        run: node --test research/distributed-auth/approval-gate/ui.test.mjs
+      - name: Real Kratos enrollment and sign-in
+        env:
+          PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/auth-review-browser/package.json
+          E2E_OUTPUT: ${{ runner.temp }}/auth-review-evidence
+        run: node research/distributed-auth/approval-gate/e2e/run.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: passkey-browser-evidence
+          path: ${{ runner.temp }}/auth-review-evidence
+          retention-days: 7
